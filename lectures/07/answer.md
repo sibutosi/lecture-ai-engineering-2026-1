@@ -8,29 +8,86 @@
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+ # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::801829805030:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`：E3JJNYRGV0X936
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401 
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-12-01T15:45:42.212000+00:00 2026/12/01/[$LATEST]b19264178cc44d8894376df14e81d0ed Using model: us.amazon.nova-lite-v1:0
+2026-12-01T15:45:43.795000+00:00 2026/12/01/[$LATEST]b19264178cc44d8894376df14e81d0ed
 ```
 
 - 気づき・疑問：
+チャットボットでの質問がしっかりとログされている。
+予期した動作をしっかりと行えた。
 
 ## 宿題
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
-- やったこと：
+- どこまで進んだか：基礎
+- やったこと：エージェントを追加、その実行を確認
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+　基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+  〇動作：MCP サーバー（`app/mcp_server.py`）に `search_glossary` と `get_lecture_summary` を公開登録し、エージェント側（`app/mcp_agent.py`／テスト）からツール一覧（`--list-tools`）の問い合わせと実行・テスト（`28 passed`）を確認した。
+  〇公開範囲：ローカル／Codespaces 環境内の MCP サーバー（`uv run python -m app.mcp_server` の `stdio` 通信）および検証用エージェント／テスト環境のみに限定（外部公開や共有は行わない）。
+  〇構成：`app/mcp_server.py`（ツール登録・MCP サーバー起動）、`app/mcp_servers.json`（サーバー接続設定）、`app/tools.py`・`app/retrieval.py`（用語検索・講義要約の実装）、`app/mcp_agent.py`（エージェント側）、`tests/`（`test_mcp_server.py`・`test_tools.py`）。
+  〇月額試算：ローカル環境（Codespaces／手元 PC）上で Python／MCP サーバーおよびテストを実行する範囲では追加のクラウド利用料は **月額 $0（無料枠・既存環境内）**。外部 LLM API やクラウド基盤を併用する場合は利用量に応じた従量課金
+
 - AI ツールを使った箇所と、自分で確かめた範囲：
+　`app/mcp_server.py` へのツール登録位置の確認、ツール一覧（`--list-tools`）の出力解釈、`answer.md` の記述整理やコマンド確認の補助
 - 気づき・疑問：
+　演習するのがやっとでしたが、なんとかAWSとの接続、チャットボットの確認をやれたのでヨシ！
 
 ### 実装 の記録
 
